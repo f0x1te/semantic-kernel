@@ -17,4 +17,6 @@ public @interface DefineSKFunction {
     String returnType() default "void";
 
     String returnDescription() default "";
+
+    SKSample[] samples() default {};
 }
