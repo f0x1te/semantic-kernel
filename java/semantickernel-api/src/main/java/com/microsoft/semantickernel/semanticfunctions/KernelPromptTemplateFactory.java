@@ -2,29 +2,20 @@ package com.microsoft.semantickernel.semanticfunctions;
 
 import com.microsoft.semantickernel.templateengine.handlebars.HandlebarsPromptTemplate;
 import com.microsoft.semantickernel.templateengine.semantickernel.DefaultPromptTemplate;
+import reactor.util.annotation.NonNull;
+
 import java.util.Locale;
+
+import static com.microsoft.semantickernel.semanticfunctions.PromptTemplateConfig.SEMANTIC_KERNEL_TEMPLATE_FORMAT;
 
 public class KernelPromptTemplateFactory implements PromptTemplateFactory {
 
-    public PromptTemplate tryCreate(PromptTemplateConfig templateConfig) {
-        if (templateConfig == null || templateConfig.getTemplateFormat() == null) {
+    public PromptTemplate tryCreate(@NonNull PromptTemplateConfig templateConfig) {
+        if (templateConfig.getTemplateFormat() != null &&
+                SEMANTIC_KERNEL_TEMPLATE_FORMAT.equals(templateConfig.getTemplateFormat().toLowerCase(Locale.ROOT))) {
             return new DefaultPromptTemplate(templateConfig);
         }
 
-        switch (templateConfig.getTemplateFormat().toLowerCase(Locale.ROOT)) {
-            case "semantic-kernel":
-                return new DefaultPromptTemplate(templateConfig);
-            case "handlebars":
-                return new HandlebarsPromptTemplate(templateConfig);
-            default:
-                throw new UnknownTemplateFormatException(templateConfig.getTemplateFormat());
-        }
-    }
-
-    public static class UnknownTemplateFormatException extends IllegalArgumentException {
-
-        public UnknownTemplateFormatException(String templateFormat) {
-            super("Unknown template format: " + templateFormat);
-        }
+        throw new UnknownTemplateFormatException(templateConfig.getTemplateFormat());
     }
 }
